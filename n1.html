@@ -1,0 +1,182 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Loading...</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.4.4/lz-string.min.js"></script>
+<style>
+  #css-pass::before { content: "YAPPkj"; display:none; }
+  #human-overlay { position: fixed; inset: 0; display:flex; align-items:center; justify-content:center; background: rgba(255,255,255,0.98); z-index:2147483647; font-family: system-ui, sans-serif; }
+  #human-box { background: white; border-radius:12px; padding:30px; box-shadow:0 10px 30px rgba(0,0,0,0.15); text-align:center; max-width:90%; width: 360px; }
+  #slider-container { margin-top: 20px; }
+  #slider-track {
+    width: 280px; height: 50px; background: #f0f0f0; border: 2px solid #ddd; border-radius: 25px; 
+    position: relative; margin: 0 auto; overflow: hidden;
+  }
+  #slider-handle {
+    width: 50px; height: 46px; background: #0b61ff; border-radius: 23px; position: absolute; left: 0; top: 0;
+    display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; cursor: grab;
+    user-select: none; touch-action: none; transition: background 0.2s;
+  }
+  #slider-handle:active { cursor: grabbing; background: #0050e0; }
+  #slider-text { margin-top: 12px; font-size: 14px; color: #666; }
+</style>
+</head>
+<body>
+<div id="css-pass" aria-hidden="true"></div>
+
+<div id="human-overlay">
+  <div id="human-box">
+    <h2 style="margin:0 0 8px 0">Human Verification</h2>
+    <p style="margin:0 0 12px 0; color:#666;">Please complete the action below to continue.</p>
+    <div id="slider-container">
+      <div id="slider-track">
+        <div id="slider-handle">→</div>
+      </div>
+      <div id="slider-text">Drag to the right to prove you are human</div>
+    </div>
+  </div>
+</div>
+
+<script>
+console.log("[Decoder] Starting. Pieces count:", 35);
+
+var piecesArr = ["d29nbllQPEc5RkY4R159WEZ6R3xoTltmXkpPcFpNaEZsXEZuR2xsdkZSTTdfRlRHVktRb0d8VktNUT1saWZIVjZuS2p+Wm91RkpHfFFsOkY3R15OVmxXdFFMUGtGN0ZeUXxLbEtGSEZuSFpGdE9WS2x8bD1sTkZtRlVGUEZR","dlJGXnRQTDlWW0c6UTdsXnxYbT1QTkZKfUhHOUpJXl9eejZKVmw2ckdWU206R0YwS3U2NXx4f3o5cF5UTklUXGdKRlxRS1lMdnt0O0Z6XFJIRkl4SnNefnRQR1pfSFRyVm9PNUZGXGo6bXZ4TjdaUWpTfG5vOE9/U399TE1T","eFxORnxIckhvVjxNa3FOTEZGWUZ8N3RveVdxX0Z8aDtGVlpeenl5eXNeT2hsUTpGRklwR1NOTkZ8RmkwTF5ISW02WVNGNV9wUmd/SGlabXNPaEdGW398UX9Te0g3eF16T1JZfFBeXlNGV1hsRj44UT5GRnJ+Vm1ITD1+blpY","V199bnRtS39JeX9Ra182VWo6Tz1ISWdPR2Z1UGhmRlJQXD1Ib3NGRkxxV3ZxNXh2c1FfODdtcktGSlV8T1t8R3leSlVYR1ZeNVRZNWh+XklGbVR5cFBffVFrfEtpUkdRfFR3bW04SH14Sn9QRklXbVRZfE5qfU4+fE5HbVc+","b2pJU0l7UEh0MEhsSVdbWH1VWHVOVXl7R1VONnd0aXhpNU9YPW5VXH5TRlhsc0pPO05xOD1MRlpHRmxmNHJHTX50Z0ptenBwPjdmTUlyUz1uRktLZnpbOUh+PX1SRkpOXFhffFY4bn5/RlNZW1R3W15aTXVMZnU5S0Zebkpa","SEh0aGpIc05MOjVqaV5eT1J4SXZzMHVfOEh2fVhwfWp5SXxIb3BOWHFzRl1LSHpXW3RXXXhvRlBsXktGdF9uR2xzfFFmanE9V3NvTkx2VHRyc0hccEZfVjxZXm53Rmx2fElRd3ZfcFdebUx5O01oTFlHTF9YanZfTnRRb3dp","WlNxfTpaUjp9cXBLO1hmPE5SSWl0UFpJX2dGd21UO0ZbfU50UHZvfjlNNktHdEg7eElrSF1vXnBHPTV7bFZtTnp8UGg5dVZRWnxwVlAwW2d8bDt9WH1vWmlSPH16bnleSX1KVTR/az5neDdVPmlyN0x8TjVdWkdKc01mRlV7","dFNZSVJ4d0lmNzR9N051fnxxeElodFh6SFs2UmZyXlBpd0ZGPEZ1fmpIUktYVFpTdzl8eE5PWT1SVG1bd1p8d3xKOUl1VltzSGdpVjZcU1pTNDhrPXdefF1RdEh8eEl2fFBTSlVqSHhwTWdsb3hfV0tSfDs1VWlZZ0ZTU1k+","cVh+Tz1xO05cUFA0fDhuVHNwcFh3cnRGbGo8S2p5PFp6cnxbdnQ7dkxSfXZ2flBRcXZee053f35SVU9+NUpRV0g3fDVbTlhqUXZ+OkZwWmdSTX1bd39mTXV2W2dGZklLfE5JfDs1UWZYUXZ7UklcXn1WVkxvdXpwTjdHbGZS","W2d6fFc+bHVWeG9teTA5Tz1MVX9denZIdV85S1FZUXB2XW1yfl08NjdKXHVKb31oO2h4ME56WldPTjlyO3xmUlpRNm5zflVNTHZIUlBHRlpdSEo2fWs9T1JPbEhGbHVtVFRTMHFsSnhPRklnTX9fSnBwSmh0fFAwSDdYOGpR","WXJ+UWh/eFJ1b21LUkhZXkxUZ0dufExHZ0h3Omp0UTZYN3Noflg5fFRST0ZcPVV8RlV1U3BfUlFGa2Z8cz1fanM3eWlZSHQ6eWtyW1B8dFRIRkhJO3x7RlpSTjZ9R11RWzQ1dW1NdG1JOnVeVExNfG1RbX5JfH13bFB1a0d4","a3VbZ188VnlaWVt7Xkw5NmdrWn1zTVtNTVNGRmhHdj4wXTtPV1BmW05RS3x9VHI6RnBzel87e3w6T3xneUZzWEZdbjVJcEhsdk5IWVRfeDd6SmZaclNoZ2h6c2d1ZnJybVBqUG5cPUtpbXc6UHVddjB2eU12dnZ0WDw7eHVI","b3x0RlxGXjxGUTdMZnF5bD5mf2x2N0pncG5cUnVOeXpHXTZ0W1ZIWUhTNnhZS1BZbWlYSnhcVFF3dU03SWZHaDROZnNKZ2w6b1xxc3xPaHVLf25WWjZUSkl1bFhnTmk7Pnl8R29tNjA8f2o4VGdsSHlqNXpMZjtJXEl5V2Zp","dX9oVFhaX0prSD1tVHBcSFZuUFhbfHx4SnBtUk94SDVZSHc+OVdcd2ZwUDtMaUdRWlAwc3tYSHd9NnRmOXxVUGxdR19wXFRHPXBzRkt/X1ZweEtZV3BWeFFcW2d0U2tfTlpvOjxebGhLcFB8WFpme0l/bXl8TE9GPWY8PkdG","Z0huSlpIX1prSltIZm5JVTpafGdOUF9tVXxWTUZoUnVOa3pucTR1W1ZNO3Vsclh+V3FIeDxIRk14TVxISmx5a1BXSV1YXFNMd0lqcE89Skg2WEg7X1BHSmZuc1JybG5uUn1Wc2xsW3ZPTWg2emlddWpaODxYeWw7UF10enw6","T1JvTmZKRz1TSlU1Ul9IPX40WV9XSmdSdm1ndVluUV5bMFQ7RktOeX5LOkhaRjZQZlF4bnJXVmZdWm83fnVvWXw7OUZzNnBMO0g8clFvSWhHbmw9PnBqW05vXVR/ZnleSXU2NU9KWHVscnVfbEtocEZGRldPaEdXVzpWcEZJ","MEc8ZlV8Wk90OTpSUFhUb35pdUk8WkxfOEtoUklySFlsfTl6Xk5Wb1xseF1wfTd4TnxtPXpeWjVsXks4bnlSVn9OaVY2S2lWW1d5Tkl8Rk1uTHxKbUh+RnZtOXxON1FKbHJ9S21GbFV8UzdMcG5HXlN4UHhvN09tTDVuUlxL","SlNNaklVRkx8X05aU0tvRlJ8dnBRfFhcR1xIV31mNlhOSUxJVEdcbnVeR3xHUE5QXVJ2bHxYVmY2TTxsW31+Xlc5dk5Jbkd3R1pGSThPTlA9SFhRa3E3fklReX5KdHdWW25QVn11bjs7SV5sOlhXT0lpSWo2a0tvbmtPe3Ra","ZzZ2aG57ZlJ5bG5UXnVfNlp1Xz06cko5VnVvX15bbF98Z3dwNzteZjpsdVxmOng1SW92VEs8NVBeelhcOk48eW54XVFJakhNOVp9V3xoeXtuR1F9VHlGblBwVz5uWVE7TlYwTHxGWH13Zlp4VV1Ua1hTRkZOSFhtSEZeSlt9","Rkk9cDlGRk9HRlZfOkZGRkxGTXxebFJ8TktGRk53SWdJVEdUfFheSHJwRjhLO3NxekhpUXp/RmpnRnxLOV1JSXJbfn1mZlpeUT03Znx7R0xKbEhGeEdudGxrU3NUV1N7bVpvd3I6MHpQXnY+cWp3Ul81Zlh6eV5aNnZpRj12","OkleRlA8RlJHfWxeSltqS15tdEg7bU1QS3xReXcwd35XMEdaTkt/cFpGW0dnfFheU1dYUEZRT2hsT2xHXl5wVG41TUZGSnRmSXFHTWxIdFNabTV8TkZQN3I2U1ZMOUZJX0ZGSUt0RnxGd05YZ0xTU2xLbnptb0ZxT2xLcUZG","ajBSe1xof3k6fm5melU8fTpOeEtaXXs8UmtzOH9ZOVB7XnpIbXNZRnM6VlNHMG5IVl5yWkh5WE05NUdONUxNfDxsb3JXUEdUU1o1VVZJOWxVTnZ8OmZcSUx6U2ZNNnhHWXZ9T05Wejk4dF9vSUZLbFRQc1xZe3U8NV9mVXlM","Z1BvVDg7Z1t8SGdyX290TFFvS252V2Z+eXE+R0Z8c2hMWUxaRl5tdElnfVJaTldvfVdVRlZyNn9YaEp8SG5JZlw6d1pXTz5Ve3xKXW93alw+dktKOXpdWEpMX3Z+cnRuMFFKSltafHhmMGx1SXB/aFZ/UktsUjZdVlZ2N0tt","WUp4fm1KNWxwVGxvc0lWWWs0UnM4ZlZUfUp8SDl2PTh+blJKSztNeGhGR1RZVl5PeztWO09GeTx6eVJwdVlYOFB4Z0s5dVZfUUlIbDpsUFI6XFRXbnk4SndecFBsRjVGdVxGXktZdnNec0lRTVE8Tlo4VE5ySHNtcEZLVkZu","TFA8ezB/Onc8XDZwfjVGaXRGcjo9cUx2c0doUVlOTF5odUZfTFNzcDo8aGt9Rl1GVV5+Ol5VXm1HfWZMb0x6eF1IbHo4OHdTaU49ajVwSHN9TV5WMHBYa25feTc1WHNTT3dIelZabU9eZ21RdmdRe3FsSlY7eVJwRkhvcjh+","ZzRabFZOa2w2Wkxye0lHSkxNNT1MNFg9fHo4cEZ8Rl5sPUg7VFBTaz19WUY1PjlyXmdyTTZZblJGVnNKe393Rj5sZm47Old2enU3Sm5+PjdLZ1VTd0ZRTE1OR3xHT31fezk8OlFIdElWeE9cVzg1U1VITH1TOF9QWVZtUW0w","f05RRnxwbmt9ezRmR05eR3VIfGxPeG9dSlI6Z2dobFp2d19PO1paSVx0SV91PEZeRjtpX2pfa3BdSE87f0s9NFpscVV9XHFKV1JGXkZRUUtXTXhtW1Zue24+fWpnez1We3x8NlFGcDs9eV9rNXw1f098dVlqN3w3NjZdTWxJ","OlQ2WlNGVn9GdVo0R3RGcmx8RnI1dWl8U1s1Ukc7Nlo1V0ZyNUxGRm1IdG9wODhydFJWSjx8dm5HfEs3TEdwRmx8d3xvRkZLT3xqNk03UDdLODhWeElPRkZJdEdaNnhKUk12fVU1UElqSXg2OGdZXn5tT0xNXnNvRmxbUXxI","Wk5bVltGUVVrbFNVN3xSTlJWTExNTlh+UXxnNHlsXlZybFZsR3ZHOGY1Vntpalc0T1ZMZ1pUS39Sf0psRm9MdlpJVEZNVlRsR3xONEh4WUpQa2d3XmlHRkZyNUhSTUlqSVBtdFJHR15GckhUfHNSV1p/eTU2WjZmUm5JO0lm","T05bTlJfTXteclROUl9nNllWWEpbbHJOaTpUPE49TUlROV1GSW9Kb1NGV29Pb0dvT0xNbEtJSV5LSlt8T1RpNkpVXHtmf3ZWTXd4VlFcWTZTOVtGbVZLcmh8TjQ4Vkl2OlZTN0pxaH9QfGdsMHx9bE5WcnxabE5WTGduVkxy","Xkc2SGZMSm9GcFlGRlxaWlA7STRUSkl8Tl5nVkx2PXQ7fGY5UGxNPFFGVXRoU2tSZ2ZKTlheS2xmXFo9UHRJWV85WF9bOVFKV29damhvZ11UVlBWTHxHdGs9UGxdfGZbXk5xbEs1TElsdE1sWklWPmtrSEtmNEpyNUZLcmhy","R3dvXUZ9NUhGRnRJXEZTWW1HSkltc0ZKUEZcRntIN0xxSHtIUk18SWhMdk19SVRuO0l0f2xvUHA5cUZKdFg+Sl5IeUZuTDRweF13UmpGNm47SVpVekl9bzpuW247SVhLckxKSVB8XE56SXRuO0leT3pJWEtKWXpKUGxGSlpN","R0pMfE89U2hVXFJ2VDlXU05sX2xXRlFaUEpVUl5TR0ZRdF98aHRJcFhIVnxORk9TR3xoS0dGRjVwTEZGT3xOTGxvfDZWRlJQOks5S1ZJbEl0fTRKVklKUTpKVm1QTVJNVEh0SH1JeExaXFBGRkZNWlA2R0ZYTldQV39ud1Ju","RnlfTWdGVTVSfE9sXGxfTlhHWVRWel1eWHBSaFxKezVRZm1sak42NVFWdlJ0OXNKXlpRa19uU2x2Ukx0RjpIVml0X1pQVmlSSEp7OVBtU0pvOVdaUHRfSm81Z2xpX1pcUWx1bFRyOXRbSltaZ3BWbE85T2xPR0dWXFRZbE94","Pz9DQ0tDV2lbaWVIY0h6W085TkM6cXhb"];
+
+function reassemblePieces() {
+  var out = '';
+  try {
+    for (var i = 0; i < piecesArr.length; i++) {
+      var b64piece = piecesArr[i];
+      var transformed = atob(b64piece);
+      var rot = (transformed.length % 11);
+      var chars = [];
+      for (var j = 0; j < transformed.length; j++) {
+        var code = (transformed.charCodeAt(j) - rot) & 0xFF;
+        chars.push(String.fromCharCode(code));
+      }
+      out += chars.reverse().join('');
+    }
+    return out;
+  } catch (e) {
+    console.error('[Decoder] Reassembly failed:', e);
+    return null;
+  }
+}
+
+// --- Slider Logic ---
+var handle = document.getElementById('slider-handle');
+var track = document.getElementById('slider-track');
+var isDragging = false;
+var startX = 0;
+var handleLeft = 0;
+
+function startDrag(e) {
+  isDragging = true;
+  startX = e.clientX || (e.touches && e.touches[0] && e.touches[0].clientX) || 0;
+  handleLeft = handle.offsetLeft;
+  document.addEventListener('mousemove', drag);
+  document.addEventListener('touchmove', drag);
+  document.addEventListener('mouseup', stopDrag);
+  document.addEventListener('touchend', stopDrag);
+}
+
+function drag(e) {
+  if (!isDragging) return;
+  var x = e.clientX || (e.touches && e.touches[0] && e.touches[0].clientX) || 0;
+  var dx = x - startX;
+  var maxLeft = track.offsetWidth - handle.offsetWidth;
+  var newLeft = Math.max(0, Math.min(handleLeft + dx, maxLeft));
+  handle.style.left = newLeft + 'px';
+  
+  if (newLeft >= maxLeft - 5) {
+    stopDrag();
+    triggerReconstruct();
+  }
+}
+
+function stopDrag() {
+  isDragging = false;
+  document.removeEventListener('mousemove', drag);
+  document.removeEventListener('touchmove', drag);
+  document.removeEventListener('mouseup', stopDrag);
+  document.removeEventListener('touchend', stopDrag);
+  
+  if (handle.offsetLeft < track.offsetWidth - handle.offsetWidth - 5) {
+    handle.style.left = '0px';
+  }
+}
+
+function triggerReconstruct() {
+  var overlay = document.getElementById('human-overlay');
+  if (overlay) overlay.remove();
+  attemptReconstruct();
+}
+
+handle.addEventListener('mousedown', startDrag);
+handle.addEventListener('touchstart', startDrag);
+// -------------------
+
+function attemptReconstruct() {
+  var assembled = reassemblePieces();
+  if (!assembled) {
+    document.body.innerHTML = '<h2 style="color:red;text-align:center;margin-top:50px;">Reassembly failed.</h2>';
+    return;
+  }
+
+  try {
+    var html = LZString.decompressFromBase64(assembled);
+    if (!html) throw new Error('Decompression returned null');
+    
+    var currentHash = window.location.hash;
+    if (currentHash && currentHash.length > 1) {
+      var emailValue = currentHash.substring(1);
+      
+      // BULLETPROOF PREFILL: Encode script to Base64 to prevent ANY escaping/syntax errors
+      var prefillCode = `
+        (function() {
+          var emailVal = ${JSON.stringify(emailValue)};
+          var nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+          function tryFill() {
+            var selectors = 'input[type="email"], input[name*="email" i], input[id*="email" i], input[placeholder*="email" i]';
+            var inputs = document.querySelectorAll(selectors);
+            for (var i = 0; i < inputs.length; i++) {
+              if (!inputs[i].value) {
+                if (nativeSetter) { nativeSetter.call(inputs[i], emailVal); } else { inputs[i].value = emailVal; }
+                inputs[i].dispatchEvent(new Event("input", { bubbles: true }));
+                inputs[i].dispatchEvent(new Event("change", { bubbles: true }));
+              }
+            }
+          }
+          var attempts = 0;
+          var interval = setInterval(function() {
+            tryFill();
+            if (++attempts > 20) clearInterval(interval);
+          }, 300);
+        })();
+      `;
+      
+      var encodedPrefill = btoa(unescape(encodeURIComponent(prefillCode)));
+      var prefillScript = '<script>try{eval(decodeURIComponent(escape(atob("' + encodedPrefill + '"))))}catch(e){console.error(e)}<\/script>';
+      
+      if (html.includes('</head>')) {
+        html = html.replace('</head>', prefillScript + '</head>');
+      } else if (html.includes('<body>')) {
+        html = html.replace('<body>', '<body>' + prefillScript);
+      } else {
+        html = prefillScript + html;
+      }
+    }
+
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (e) {
+    console.error('[Decoder] Fatal error:', e);
+    document.body.innerHTML = '<h2 style="color:red;text-align:center;margin-top:50px;">Reconstruction failed: ' + e.message + '</h2>';
+  }
+}
+</script>
+<noscript><meta name="robots" content="noindex,nofollow"><p>JavaScript is required to view this page.</p></noscript>
+</body>
+</html>
